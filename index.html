@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Snowchat • Snow on the ledge</title>
+<meta name="description" content="Roll snowballs and build snowmen above a working text box. Inspect the snow depth to see how this interactive Canvas animation works.">
+<meta name="theme-color" content="#0c172a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='28'%3E%E2%9D%84%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#edf4fc;background:#0b1422;font:16px/1.55 system-ui,sans-serif}
+main,header,.wrap{width:min(860px,90%);margin:auto}
+header,.row,button,.controls{display:flex;align-items:center;gap:10px}
+header,.row{justify-content:space-between}
+header{padding:25px 0;position:relative;z-index:4}
+header span,.tag,summary{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:#b3dff9}
+header span{display:flex;align-items:center;gap:10px}
+#sky{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 75% 99%,#3a597c,transparent 66%),linear-gradient(#0c172a,#1b3453);border-bottom:1px solid #2c3a52}
+main{position:relative;max-width:710px;padding:24px 0 80px;text-align:center}
+h1,h2{font:normal clamp(40px,6.5vw,68px)/1.12 Georgia,serif;letter-spacing:-.045em;margin:0 0 14px}
+p{margin:0;color:#c2d1e4}
+main>p{max-width:520px;margin:auto;text-wrap:balance}
+#note{position:relative;background:#142339;border:1px solid #546982;border-radius:9px 9px 20px 20px;margin-top:160px;padding:18px 20px 14px;box-shadow:0 16px 46px #060e1f40}
+#note:focus-within{outline:2px solid #b1dbff}
+textarea{display:block;background:none;outline:none;color:white;border:0;width:100%;height:58px;font:inherit;resize:none}
+textarea::placeholder{color:#9eb1c9}
+.row{font-size:13px;color:#b3c7e0}
+button{justify-content:center;background:#1a2a40;color:#dcecff;font:550 14px system-ui;border:1px solid #486078;border-radius:30px;padding:10px 17px;cursor:pointer}
+button:hover{background:#314660}
+button:focus-visible,summary:focus-visible{outline:2px solid #ffbd89;outline-offset:3px}
+button[aria-pressed=true],#add{color:#10243c;background:#c1e4fc;border-color:transparent}
+#add:hover,button[aria-pressed=true]:hover{background:white}
+#clear{padding:5px 10px;font-size:13px}
+.controls{position:relative;z-index:4;justify-content:center;flex-wrap:wrap;margin-top:24px}
+#status{position:relative;margin-top:14px;font:12px/1.6 ui-monospace,monospace;color:#cee1f9}
+svg.hills{width:100%;height:150px;position:absolute;bottom:0;left:0;pointer-events:none}
+.wrap{padding:40px 0 58px}
+h2{font-size:34px;margin-bottom:24px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+article{border-top:1px solid #30425b;padding-top:18px}
+article p,details p{font-size:15px;line-height:1.65}
+h3{font-size:17px;margin:8px 0}
+.tag{color:#ffc196}
+code{color:#c5e7ff;overflow-wrap:anywhere}
+details{border-top:1px solid #30425b;margin-top:32px;padding-top:20px}
+summary{cursor:pointer}
+details p{margin-top:16px}
+pre{overflow:auto;background:#142339;padding:16px;border-radius:12px;font-size:13px}
+@media(max-width:650px){.grid{grid-template-columns:1fr;gap:20px}main{padding:24px 0 52px}header{padding:18px 0}header span{font-size:10px}button{font-size:13px;padding:9px 12px}.controls{gap:7px}main>p{font-size:15px}#note{margin-top:146px}#status{font-size:11px}.wrap{padding-top:28px}}
+</style></head>
+<body>
+<section id="sky">
+<svg class="hills" aria-hidden="true" viewBox="0 0 1440 170" preserveAspectRatio="none">
+<path fill="#25405e" d="M0 24L140 79 230 48 390 107 580 74 840 113 1070 69 1190 99 1380 16 1440 32V170H0Z"/>
+<path fill="#142b45" d="M0 58L170 113 367 89 510 131 752 108 947 136 1260 63 1323 74 1440 16V170H0Z"/>
+<path fill="#0d1e33" d="M0 80Q400 183 734 148T1440 77V170H0Z"/>
+<g id="pines" fill="#0d1e33"></g></svg>
+<header><span><svg width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+<path id="branch" d="M16 2v28M11 6l5 5 5-5M11 26l5-5 5 5"/><use href="#branch" transform="rotate(60 16 16)"/><use href="#branch" transform="rotate(120 16 16)"/></svg>Snowchat</span><button id="toggle">Snow on</button></header>
+<main>
+<h1>Snow on the ledge</h1>
+<p>Drag across the snow to roll a ball. Lift it onto another ball to build a snowman, or flick it off the edge.</p>
+<div id="note"><textarea id="text" placeholder="Try typing while it snows…" aria-label="Scratchpad" maxlength="500"></textarea>
+<div class="row"><span id="count">0 / 500</span><button id="clear">Clear text</button></div></div>
+<div class="controls"><button id="add">+ Add ball</button><button id="inspect" aria-pressed="false">Inspect depth</button><button id="reset">Reset snow</button></div>
+<div id="status"></div>
+</main></section>
+<div class="wrap">
+<h2>How the illusion works</h2>
+<div class="grid">
+<article><span class="tag">01 &nbsp; / &nbsp; Position</span><h3>The box is a shelf</h3><p>A transparent canvas covers this scene. The top of the real text box defines the shelf. Resize the window and the shelf follows it.</p></article>
+<article><span class="tag">02 &nbsp; / &nbsp; Depth</span><h3>Each column stores a height</h3><p>Turn on <b>Inspect depth</b> and move across the snow. Each blue bar represents 5 pixels of width. A landing flake raises that bar and its neighbours.</p></article>
+<article><span class="tag">03 &nbsp; / &nbsp; Gestures</span><h3>A stack becomes a character</h3><p>Rolling removes snow from the bars. Try <b>Add ball</b> four times at the same spot. Two balls get a face, three get a scarf and four collapse.</p></article>
+</div>
+<details><summary>Use the effect in your own app</summary>
+<p>Place the script beside your app and import it in a client-side module. Use a positioned section that contains the input, with clear space above it. The sample starts with a full ledge. Omit <code>sample</code> to start with an empty one.</p>
+<pre><code>import { mountSnow } from './snow-ledge.js';
+
+const snow = mountSnow(document.querySelector('#note'), {
+  stage: document.querySelector('#sky'),
+  sample: true
+});
+
+// Inside your component's cleanup function
+// snow.destroy();</code></pre>
+<p>Only the strip above the box captures gestures. Keep other controls outside that strip. The demo starts with snow disabled if your device requests reduced motion. Everything runs locally.</p>
+</details></div>
+<script type="module">
+import { mountSnow } from "./snow-ledge.js";
+const el=id=>document.getElementById(id);
+for(let i=0;i<100;i++){
+  const x=i*14.55,edge=Math.abs(x-720)/720,y=157-73*edge**2;
+  const t=document.createElementNS('http://www.w3.org/2000/svg','path');
+  t.setAttribute('d','M0 0l-7 19h3l-7 11h5l-9 14h30L6 30h5L4 19h3Z');
+  const s=.15+(.32+.7*Math.sin(i*23)**2)*edge**3;
+  t.setAttribute('transform','translate('+x+' '+(y-40*s)+') scale('+s+')');el('pines').append(t);
+}
+let reading={columns:0,depth:0,snowmen:0},inspecting=false;
+function show(){
+  el('status').textContent=effect.enabled?reading.columns+' columns  ·  '+reading.depth+' px deep  ·  '+reading.snowmen+(reading.snowmen===1?' snowman':' snowmen'):'Snow is off. Turn it on to try the simulation.';
+  el('toggle').textContent=effect.enabled?'Snow on':'Snow off';
+  el('toggle').setAttribute('aria-pressed',effect.enabled);
+}
+const effect=mountSnow(el('note'),{stage:el('sky'),sample:true,onReadout(data){reading=data;queueMicrotask(show)}});
+show();
+el('toggle').onclick=()=>{effect.setEnabled(!effect.enabled);show()};
+el('add').onclick=()=>{effect.addBall();show()};
+el('reset').onclick=()=>{effect.setEnabled(true);effect.reset();show()};
+el('inspect').onclick=()=>{effect.setEnabled(true);inspecting=!inspecting;effect.setInspect(inspecting);el('inspect').setAttribute('aria-pressed',inspecting);show()};
+el('text').oninput=()=>{el('count').textContent=el('text').value.length+' / 500'};
+el('clear').onclick=()=>{el('text').value='';el('text').oninput();el('text').focus()};
+matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',show);
+</script></body></html>
